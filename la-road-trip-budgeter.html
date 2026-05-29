@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LA Road Trip 🌴</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --maddie: #FF6B9D;
+    --michelle: #FF8C42;
+    --lily: #4ECDC4;
+    --leo: #A78BFA;
+    --maddie-light: #FFE4F0;
+    --michelle-light: #FFF0E6;
+    --lily-light: #E0FAF8;
+    --leo-light: #EDE9FE;
+    --bg: #FFF9F0;
+    --card: #FFFFFF;
+    --text: #2D2416;
+    --text2: #7A6A55;
+    --text3: #B5A898;
+    --border: rgba(0,0,0,0.08);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  h1,h2,h3,h4 { font-family: 'Nunito', sans-serif; }
+
+  .app { max-width: 680px; margin: 0 auto; padding: 0 0 120px; }
+
+  /* NAV */
+  .topbar { background: var(--card); border-bottom: 1.5px solid var(--border); padding: 14px 20px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; }
+  .topbar-title { font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 800; flex: 1; }
+  .topbar-subtitle { font-size: 12px; color: var(--text2); font-weight: 600; }
+  .who-badge { display: flex; align-items: center; gap: 6px; background: var(--bg); border: 1.5px solid var(--border); border-radius: 20px; padding: 5px 12px 5px 8px; cursor: pointer; font-size: 13px; font-weight: 700; transition: all .15s; }
+  .who-badge:hover { border-color: #aaa; }
+  .who-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1.5px solid var(--border); display: flex; max-width: 680px; margin: 0 auto; z-index: 100; }
+  .nav-btn { flex: 1; padding: 10px 4px 14px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: 700; color: var(--text3); background: none; border: none; cursor: pointer; font-family: 'Nunito', sans-serif; transition: color .15s; text-transform: uppercase; letter-spacing: .04em; }
+  .nav-btn.active { color: var(--text); }
+  .nav-btn svg { width: 22px; height: 22px; }
+  .nav-btn.active svg { filter: none; }
+
+  /* PAGES */
+  .page { display: none; padding: 20px; }
+  .page.active { display: block; }
+
+  /* WHO PICKER */
+  .who-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; align-items: flex-end; }
+  .who-overlay.open { display: flex; }
+  .who-sheet { background: var(--card); border-radius: 24px 24px 0 0; padding: 24px; width: 100%; max-width: 680px; margin: 0 auto; }
+  .who-sheet h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+  .who-sheet p { font-size: 13px; color: var(--text2); margin-bottom: 20px; }
+  .who-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .who-card { border: 2px solid var(--border); border-radius: var(--radius); padding: 16px; cursor: pointer; transition: all .15s; text-align: center; }
+  .who-card:hover { transform: translateY(-2px); }
+  .who-card.selected { border-width: 2.5px; }
+  .who-card .animal-svg { width: 64px; height: 64px; margin: 0 auto 8px; }
+  .who-card .who-name { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 16px; }
+  .who-card .who-animal { font-size: 12px; color: var(--text2); font-weight: 600; }
+
+  /* HOME */
+  .section-title { font-size: 13px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 12px; }
+  .bar-chart-area { background: var(--card); border-radius: var(--radius); border: 1.5px solid var(--border); padding: 20px 16px 8px; margin-bottom: 20px; }
+  .bar-row { display: flex; align-items: flex-end; gap: 10px; height: 160px; margin-bottom: 8px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .bar-animal { width: 44px; height: 44px; flex-shrink: 0; transition: transform .3s; }
+  .bar-fill-wrap { width: 100%; display: flex; justify-content: center; }
+  .bar-fill { width: 36px; border-radius: 8px 8px 0 0; min-height: 4px; transition: height .5s cubic-bezier(.34,1.56,.64,1); }
+  .bar-amount { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 12px; }
+  .bar-name { font-size: 11px; color: var(--text2); font-weight: 700; }
+  .bar-axis { border-top: 1.5px solid var(--border); }
+
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .summary-card { background: var(--card); border-radius: var(--radius-sm); border: 1.5px solid var(--border); padding: 14px; }
+  .summary-card .s-label { font-size: 11px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+  .summary-card .s-val { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 22px; }
+
+  .traveler-cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .traveler-row { background: var(--card); border-radius: var(--radius-sm); border: 1.5px solid var(--border); padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .traveler-avatar { width: 40px; height: 40px; flex-shrink: 0; }
+  .traveler-info { flex: 1; }
+  .traveler-name { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; }
+  .traveler-sub { font-size: 12px; color: var(--text2); font-weight: 600; }
+  .traveler-amt { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 17px; }
+
+  /* EXPENSES */
+  .cat-tabs { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 2px; }
+  .cat-tab { flex-shrink: 0; padding: 7px 14px; border-radius: 20px; border: 1.5px solid var(--border); font-size: 13px; font-weight: 700; cursor: pointer; background: var(--card); transition: all .15s; white-space: nowrap; font-family: 'Nunito', sans-serif; }
+  .cat-tab.active { background: var(--text); color: white; border-color: var(--text); }
+
+  .expense-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+  .expense-item { background: var(--card); border-radius: var(--radius-sm); border: 1.5px solid var(--border); padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+  .expense-cat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .expense-info { flex: 1; min-width: 0; }
+  .expense-desc { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .expense-meta { font-size: 12px; color: var(--text2); font-weight: 600; }
+  .expense-amt { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; flex-shrink: 0; }
+  .expense-del { background: none; border: none; cursor: pointer; color: var(--text3); padding: 4px; border-radius: 6px; font-size: 16px; line-height: 1; transition: color .15s; }
+  .expense-del:hover { color: #e53; }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text2); }
+  .empty-state .e-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-weight: 600; font-size: 14px; }
+
+  /* ADD EXPENSE FORM */
+  .add-form { background: var(--card); border-radius: var(--radius); border: 1.5px solid var(--border); padding: 20px; margin-bottom: 20px; }
+  .add-form h3 { font-size: 17px; font-weight: 800; margin-bottom: 16px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group label { font-size: 12px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .05em; }
+  .form-group input, .form-group select, .form-group textarea { font-family: 'Nunito Sans', sans-serif; font-size: 14px; font-weight: 600; border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; background: var(--bg); color: var(--text); outline: none; transition: border-color .15s; }
+  .form-group input:focus, .form-group select:focus { border-color: #aaa; }
+  .form-group.full { grid-column: 1 / -1; }
+  .cat-picker { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cat-pick-btn { padding: 7px 13px; border-radius: 20px; border: 1.5px solid var(--border); font-size: 13px; font-weight: 700; cursor: pointer; background: var(--card); transition: all .15s; font-family: 'Nunito', sans-serif; }
+  .cat-pick-btn.active { background: var(--text); color: white; border-color: var(--text); }
+  .btn-submit { width: 100%; background: var(--text); color: white; border: none; border-radius: var(--radius-sm); padding: 13px; font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 14px; transition: opacity .15s; }
+  .btn-submit:hover { opacity: .85; }
+  .btn-submit:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* ADJUST */
+  .adjust-section { margin-bottom: 20px; }
+  .adjust-card { background: var(--card); border-radius: var(--radius); border: 1.5px solid var(--border); padding: 16px; margin-bottom: 10px; }
+  .adjust-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .adjust-avatar { width: 40px; height: 40px; }
+  .adjust-name { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; }
+  .adjust-balance { font-size: 13px; color: var(--text2); font-weight: 600; }
+  .adjust-controls { display: flex; gap: 8px; align-items: center; }
+  .adj-input { flex: 1; font-family: 'Nunito Sans', sans-serif; font-size: 14px; font-weight: 600; border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 9px 12px; background: var(--bg); color: var(--text); outline: none; }
+  .adj-btn { padding: 9px 14px; border-radius: var(--radius-sm); font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13px; border: 1.5px solid var(--border); cursor: pointer; background: var(--card); transition: all .15s; }
+  .adj-btn:hover { background: var(--bg); }
+  .adj-add { color: #1D9E75; border-color: #9FE1CB; }
+  .adj-sub { color: #D85A30; border-color: #F5C4B3; }
+  .adjust-log { margin-top: 10px; font-size: 12px; color: var(--text2); font-weight: 600; }
+  .adj-log-item { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--border); }
+
+  /* SETTLE */
+  .settle-section { margin-bottom: 24px; }
+  .settle-summary { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+  .settle-row { background: var(--card); border-radius: var(--radius-sm); border: 1.5px solid var(--border); padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .settle-avatar-sm { width: 28px; height: 28px; flex-shrink: 0; }
+  .settle-text { flex: 1; font-size: 14px; font-weight: 700; }
+  .settle-amt { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; }
+  .settle-amt.owes { color: #D85A30; }
+  .settle-amt.owed { color: #1D9E75; }
+  .settle-amt.even { color: var(--text2); }
+
+  .receipt-card { background: var(--card); border-radius: var(--radius); border: 1.5px solid var(--border); padding: 0; margin-bottom: 12px; overflow: hidden; }
+  .receipt-header { padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+  .receipt-header .r-avatar { width: 40px; height: 40px; }
+  .receipt-header .r-name { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; flex: 1; }
+  .receipt-header .r-total { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; }
+  .receipt-header .r-chevron { font-size: 18px; color: var(--text2); transition: transform .2s; }
+  .receipt-header.open .r-chevron { transform: rotate(180deg); }
+  .receipt-body { display: none; border-top: 1.5px solid var(--border); }
+  .receipt-body.open { display: block; }
+  .receipt-section { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .receipt-section:last-child { border-bottom: none; }
+  .receipt-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text2); margin-bottom: 8px; }
+  .receipt-line { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; padding: 3px 0; }
+  .receipt-line .r-desc { color: var(--text); font-weight: 600; flex: 1; }
+  .receipt-line .r-from { color: var(--text2); font-size: 12px; margin: 0 8px; }
+  .receipt-line .r-amt { font-weight: 700; font-family: 'Nunito', sans-serif; flex-shrink: 0; }
+  .receipt-line .r-amt.pos { color: #1D9E75; }
+  .receipt-line .r-amt.neg { color: #D85A30; }
+  .receipt-total { padding: 14px 16px; background: var(--bg); display: flex; justify-content: space-between; align-items: center; border-top: 2px dashed var(--border); }
+  .receipt-total .rt-label { font-size: 13px; font-weight: 700; color: var(--text2); }
+  .receipt-total .rt-val { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 18px; }
+  .receipt-total .rt-val.owes { color: #D85A30; }
+  .receipt-total .rt-val.owed { color: #1D9E75; }
+
+  .settle-owe-section { background: #FFF8F5; border-radius: var(--radius-sm); border: 1.5px solid #F5C4B3; padding: 12px 14px; margin-top: 8px; }
+  .settle-owe-section .so-title { font-size: 11px; font-weight: 700; color: #993C1D; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+  .settle-owe-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; padding: 3px 0; }
+  .settle-owe-row .so-name { color: var(--text); }
+  .settle-owe-row .so-amt { color: #D85A30; font-family: 'Nunito', sans-serif; font-weight: 800; }
+
+  .settle-owed-section { background: #F0FDF8; border-radius: var(--radius-sm); border: 1.5px solid #9FE1CB; padding: 12px 14px; margin-top: 8px; }
+  .settle-owed-section .so-title { font-size: 11px; font-weight: 700; color: #0F6E56; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+  .settle-owed-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; padding: 3px 0; }
+  .settle-owed-row .so-name { color: var(--text); }
+  .settle-owed-row .so-amt { color: #1D9E75; font-family: 'Nunito', sans-serif; font-weight: 800; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: #2D2416; color: white; padding: 10px 20px; border-radius: 20px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 13px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 300; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1A1612; --card: #252018; --text: #F5EFE6; --text2: #A09080; --text3: #5A4E42; --border: rgba(255,255,255,0.10); --shadow: 0 2px 12px rgba(0,0,0,0.3); }
+    .form-group input, .form-group select, .cat-pick-btn, .adj-input, .adj-btn { background: #1A1612; color: #F5EFE6; }
+    .btn-submit { background: #F5EFE6; color: #1A1612; }
+    .settle-owe-section { background: #2A1A14; }
+    .settle-owed-section { background: #0E2019; }
+    .receipt-total { background: #1A1612; }
+    .topbar { background: #252018; }
+    .bottom-nav { background: #252018; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">🌴 LA Road Trip</div>
+      <div class="topbar-subtitle">Maddie, Michelle, Lily &amp; Leo</div>
+    </div>
+    <div class="who-badge" onclick="openWhoPicker()" id="who-badge">
+      <span class="who-dot" id="who-dot" style="background:#ccc"></span>
+      <span id="who-label">Who are you?</span>
+    </div>
+  </div>
+
+  <!-- WHO OVERLAY -->
+  <div class="who-overlay" id="who-overlay">
+    <div class="who-sheet">
+      <h2>Who are you?</h2>
+      <p>Pick your character — your expenses will be tagged to you.</p>
+      <div class="who-grid" id="who-grid"></div>
+    </div>
+  </div>
+
+  <!-- HOME PAGE -->
+  <div class="page active" id="page-home">
+    <div style="margin-bottom:16px;margin-top:4px">
+      <div class="section-title">Spending scoreboard</div>
+      <div class="bar-chart-area">
+        <div class="bar-row" id="bar-row"></div>
+        <div class="bar-axis"></div>
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;" id="cat-legend"></div>
+      </div>
+    </div>
+    <div class="section-title">Trip overview</div>
+    <div class="summary-grid" id="summary-grid"></div>
+    <div style="margin-top:20px">
+      <div class="section-title">Per traveler</div>
+      <div class="traveler-cards" id="traveler-cards"></div>
+    </div>
+  </div>
+
+  <!-- EXPENSES PAGE -->
+  <div class="page" id="page-expenses">
+    <div class="add-form" id="add-form">
+      <h3>Add an expense</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="exp-desc" placeholder="e.g. Gas at Chevron" />
+        </div>
+        <div class="form-group">
+          <label>Amount ($)</label>
+          <input type="number" id="exp-amt" placeholder="0.00" min="0" step="0.01" />
+        </div>
+      </div>
+      <div class="form-group full" style="margin-bottom:10px">
+        <label>Category</label>
+        <div class="cat-picker" id="cat-picker"></div>
+      </div>
+      <div class="form-group full">
+        <label>Paid by</label>
+        <select id="exp-paidby"></select>
+      </div>
+      <button class="btn-submit" onclick="submitExpense()">Add expense</button>
+    </div>
+    <div class="section-title">All expenses</div>
+    <div class="cat-tabs" id="cat-tabs"></div>
+    <div class="expense-list" id="expense-list"></div>
+  </div>
+
+  <!-- ADJUST PAGE -->
+  <div class="page" id="page-adjust">
+    <div style="margin-bottom:16px;font-size:13px;color:var(--text2);font-weight:600;line-height:1.6;">
+      Manually credit or charge a traveler — use this for cash IOUs, personal purchases, or corrections.
+    </div>
+    <div class="adjust-section" id="adjust-section"></div>
+  </div>
+
+  <!-- SETTLE PAGE -->
+  <div class="page" id="page-settle">
+    <div class="section-title">Who owes who</div>
+    <div class="settle-summary" id="settle-summary"></div>
+    <div class="section-title" style="margin-top:8px">Itemized receipts</div>
+    <div id="receipts-list"></div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" onclick="showPage('home',this)" id="nav-home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+    Home
+  </button>
+  <button class="nav-btn" onclick="showPage('expenses',this)" id="nav-expenses">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h2m4 0h4"/></svg>
+    Expenses
+  </button>
+  <button class="nav-btn" onclick="showPage('adjust',this)" id="nav-adjust">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg>
+    Adjust
+  </button>
+  <button class="nav-btn" onclick="showPage('settle',this)" id="nav-settle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+    Settle up
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TRAVELERS = [
+  { id: 'maddie',   name: 'Maddie',   animal: 'Octopus', color: '#FF6B9D', light: '#FFE4F0' },
+  { id: 'michelle', name: 'Michelle', animal: 'T-Rex',   color: '#FF8C42', light: '#FFF0E6' },
+  { id: 'lily',     name: 'Lily',     animal: 'Otter',   color: '#4ECDC4', light: '#E0FAF8' },
+  { id: 'leo',      name: 'Leo',      animal: 'Panda',   color: '#A78BFA', light: '#EDE9FE' },
+];
+
+const CATEGORIES = [
+  { id: 'travel', label: 'Travel', icon: '✈', color: '#378ADD' },
+  { id: 'hotel',  label: 'Hotel',  icon: '🏨', color: '#A78BFA' },
+  { id: 'food',   label: 'Food',   icon: '🍕', color: '#FF8C42' },
+  { id: 'misc',   label: 'Misc',   icon: '✨', color: '#4ECDC4' },
+];
+
+function drawAnimal(id, stress) {
+  // stress 0-1
+  const s = Math.min(1, Math.max(0, stress));
+  const sweat = s > 0.5;
+  const panic = s > 0.8;
+  const t = TRAVELERS.find(t => t.id === id);
+  const c = t.color;
+
+  if (id === 'maddie') return drawOctopus(c, s, sweat, panic);
+  if (id === 'michelle') return drawTrex(c, s, sweat, panic);
+  if (id === 'lily') return drawOtter(c, s, sweat, panic);
+  if (id === 'leo') return drawPanda(c, s, sweat, panic);
+  return '';
+}
+
+function drawOctopus(c, s, sweat, panic) {
+  const eye = panic ? `<ellipse cx="14" cy="11" rx="2" ry="2.5" fill="white"/><circle cx="14" cy="11.5" r="1.2" fill="#222"/>
+    <ellipse cx="21" cy="11" rx="2" ry="2.5" fill="white"/><circle cx="21" cy="11.5" r="1.2" fill="#222"/>` :
+    `<ellipse cx="14" cy="12" rx="1.8" ry="1.8" fill="white"/><circle cx="14" cy="12" r="1" fill="#222"/>
+     <ellipse cx="21" cy="12" rx="1.8" ry="1.8" fill="white"/><circle cx="21" cy="12" r="1" fill="#222"/>`;
+  const mouth = panic ? `<path d="M14 17 Q17.5 14.5 21 17" stroke="#222" stroke-width="1.5" fill="none" stroke-linecap="round"/>` :
+    s > 0.4 ? `<path d="M14 17 Q17.5 16 21 17" stroke="#222" stroke-width="1.5" fill="none" stroke-linecap="round"/>` :
+    `<path d="M14 17 Q17.5 19 21 17" stroke="#222" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+  const sweatDrop = sweat ? `<ellipse cx="8" cy="9" rx="1.5" ry="2" fill="#74C8FF" opacity="0.85"/>
+    <path d="M8 7.5 Q9.5 5.5 8 4" stroke="#74C8FF" stroke-width="1" fill="none"/>` : '';
+  const tentacleWiggle = panic ? 0.5 : 0;
+  return `<svg viewBox="0 0 35 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="17.5" cy="14" rx="11" ry="10" fill="${c}"/>
+    <path d="M6.5 22 Q5 28 7 33 Q8 36 10 34 Q11 30 10.5 25" fill="${c}"/>
+    <path d="M9.5 22 Q7 29 9.5 34 Q11 37 13 35 Q13.5 30 12.5 25" fill="${c}"/>
+    <path d="M13 23 Q11 31 14 35 Q15.5 37.5 17 36 Q17.5 31 16 25" fill="${c}"/>
+    <path d="M17 23 Q16.5 31 18.5 35 Q19.5 37.5 21 36 Q21.5 31 20.5 25" fill="${c}"/>
+    <path d="M21 23 Q22 31 19.5 35 Q18.5 37.5 17 36" fill="none"/>
+    <path d="M21 22 Q23.5 30 21 35 Q19.5 37.5 22 36 Q24 33 23.5 25" fill="${c}"/>
+    <path d="M24 22 Q27 29 25 34 Q23.5 37 25.5 35 Q27.5 31 26 25" fill="${c}"/>
+    <path d="M26.5 21 Q30 27 28 32 Q27 35 29 33 Q31 28 29 23" fill="${c}"/>
+    ${eye}
+    ${mouth}
+    ${sweatDrop}
+  </svg>`;
+}
+
+function drawTrex(c, s, sweat, panic) {
+  const eyeShape = panic ? `<ellipse cx="24" cy="10" rx="2.5" ry="2" fill="white"/><circle cx="24.5" cy="10" r="1.2" fill="#222"/>` :
+    `<circle cx="24" cy="10" r="2" fill="white"/><circle cx="24.2" cy="10" r="1.1" fill="#222"/>`;
+  const mouth = panic ?
+    `<path d="M26 16 L31 13 L30 18 Z" fill="${c}" stroke="#555" stroke-width=".8"/>
+     <path d="M26 16 L31 18 L30 13 Z" fill="none"/><line x1="27" y1="13.5" x2="27" y2="18.5" stroke="#222" stroke-width=".8"/>
+     <line x1="29" y1="13.5" x2="29" y2="18.5" stroke="#222" stroke-width=".8"/>` :
+    `<path d="M26 15 L32 13 L31 17 Z" fill="${c}" stroke="#555" stroke-width=".8"/>`;
+  const sweatDrop = sweat ? `<ellipse cx="19" cy="7" rx="1.5" ry="2" fill="#74C8FF" opacity="0.85"/>` : '';
+  const armAngle = panic ? -10 : 0;
+  return `<svg viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="20" cy="32" rx="10" ry="9" fill="${c}"/>
+    <path d="M20 23 Q22 14 26 10 Q30 6 28 4 Q25 2 23 6 Q21 10 20 14" fill="${c}"/>
+    <rect x="9" y="30" width="7" height="12" rx="3" fill="${c}"/>
+    <rect x="17" y="30" width="7" height="12" rx="3" fill="${c}"/>
+    <path d="M10 32 Q6 30 5 33 Q5.5 36 9 35" fill="${c}"/>
+    <path d="M30 28 Q35 26 36 29 Q36 32 32 31" fill="${c}"/>
+    <path d="M28 38 Q31 36 32 40 L26 42 Z" fill="${c}"/>
+    ${eyeShape}
+    ${mouth}
+    ${sweatDrop}
+  </svg>`;
+}
+
+function drawOtter(c, s, sweat, panic) {
+  const eye = panic ? `<circle cx="14" cy="16" r="2.2" fill="white"/><circle cx="14.3" cy="16" r="1.3" fill="#222"/>
+    <circle cx="22" cy="16" r="2.2" fill="white"/><circle cx="22.3" cy="16" r="1.3" fill="#222"/>` :
+    `<circle cx="14" cy="16" r="1.8" fill="#222"/><circle cx="14.5" cy="15.5" r=".6" fill="white"/>
+     <circle cx="22" cy="16" r="1.8" fill="#222"/><circle cx="22.5" cy="15.5" r=".6" fill="white"/>`;
+  const mouth = panic ? `<path d="M14 22 Q18 19 22 22" stroke="#222" stroke-width="1.5" fill="none" stroke-linecap="round"/>` :
+    `<path d="M15 22 Q18 24.5 21 22" stroke="#222" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+     <ellipse cx="18" cy="21" rx="2" ry="1.2" fill="#D4898A"/>`;
+  const sweatDrop = sweat ? `<ellipse cx="7" cy="12" rx="1.5" ry="2" fill="#74C8FF" opacity="0.85"/>` : '';
+  const cl = c + 'aa';
+  return `<svg viewBox="0 0 36 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="18" cy="20" rx="13" ry="12" fill="${c}"/>
+    <ellipse cx="18" cy="22" rx="8" ry="7" fill="#F5C4A0"/>
+    <ellipse cx="10" cy="11" rx="5" ry="4" fill="${c}"/>
+    <ellipse cx="26" cy="11" rx="5" ry="4" fill="${c}"/>
+    <path d="M8 30 Q4 34 5 38 Q7 41 10 39 Q11 35 11 30" fill="${c}"/>
+    <path d="M28 30 Q32 34 31 38 Q29 41 26 39 Q25 35 25 30" fill="${c}"/>
+    <ellipse cx="18" cy="33" rx="7" ry="5" fill="${c}"/>
+    <ellipse cx="14" cy="20" rx="2" ry="1" fill="#D4898A"/>
+    <ellipse cx="22" cy="20" rx="2" ry="1" fill="#D4898A"/>
+    ${eye}
+    ${mouth}
+    ${sweatDrop}
+  </svg>`;
+}
+
+function drawPanda(c, s, sweat, panic) {
+  const eyePatch = `<ellipse cx="13" cy="16" rx="4.5" ry="4" fill="#333"/>
+    <ellipse cx="23" cy="16" rx="4.5" ry="4" fill="#333"/>`;
+  const eye = panic ? `<circle cx="13" cy="16" r="2.5" fill="white"/><circle cx="13.5" cy="16.5" r="1.4" fill="#111"/>
+    <circle cx="23" cy="16" r="2.5" fill="white"/><circle cx="23.5" cy="16.5" r="1.4" fill="#111"/>` :
+    `<circle cx="13" cy="16" r="2" fill="white"/><circle cx="13.3" cy="16" r="1.1" fill="#111"/>
+     <circle cx="23" cy="16" r="2" fill="white"/><circle cx="23.3" cy="16" r="1.1" fill="#111"/>`;
+  const mouth = panic ? `<path d="M14 24 Q18 21 22 24" stroke="#333" stroke-width="1.8" fill="none" stroke-linecap="round"/>` :
+    `<path d="M14 23 Q18 26 22 23" stroke="#333" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+     <ellipse cx="18" cy="22.5" rx="2" ry="1.2" fill="#D4898A"/>`;
+  const sweatDrop = sweat ? `<ellipse cx="6" cy="10" rx="1.5" ry="2" fill="#74C8FF" opacity="0.85"/>` : '';
+  return `<svg viewBox="0 0 36 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="10" cy="10" r="5" fill="#333"/>
+    <circle cx="26" cy="10" r="5" fill="#333"/>
+    <ellipse cx="18" cy="21" rx="14" ry="13" fill="white"/>
+    ${eyePatch}
+    ${eye}
+    <ellipse cx="18" cy="22" rx="4" ry="3" fill="#D4898A" opacity=".6"/>
+    ${mouth}
+    <path d="M7 32 Q4 37 6 40 Q8 42 11 40 Q12 36 11 30" fill="#333"/>
+    <path d="M29 32 Q32 37 30 40 Q28 42 25 40 Q24 36 25 30" fill="#333"/>
+    <ellipse cx="18" cy="35" rx="9" ry="6" fill="#333"/>
+    ${sweatDrop}
+  </svg>`;
+}
+
+let currentUser = null;
+let state = { expenses: [], adjustments: [] };
+let filterCat = 'all';
+let syncInterval = null;
+const STORAGE_KEY = 'la-road-trip-v1';
+
+async function loadState() {
+  try {
+    const r = await window.storage.get(STORAGE_KEY, true);
+    if (r && r.value) {
+      state = JSON.parse(r.value);
+    }
+  } catch(e) { }
+  renderAll();
+}
+
+async function saveState() {
+  try {
+    await window.storage.set(STORAGE_KEY, JSON.stringify(state), true);
+  } catch(e) { }
+}
+
+function startSync() {
+  if (syncInterval) clearInterval(syncInterval);
+  syncInterval = setInterval(async () => {
+    try {
+      const r = await window.storage.get(STORAGE_KEY, true);
+      if (r && r.value) {
+        const remote = JSON.parse(r.value);
+        if (JSON.stringify(remote) !== JSON.stringify(state)) {
+          state = remote;
+          renderAll();
+        }
+      }
+    } catch(e) {}
+  }, 4000);
+}
+
+function fmt(n) {
+  return '$' + Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'home') renderHome();
+  if (id === 'expenses') renderExpenses();
+  if (id === 'adjust') renderAdjust();
+  if (id === 'settle') renderSettle();
+}
+
+function renderAll() {
+  renderHome();
+  renderExpenses();
+  renderAdjust();
+  renderSettle();
+}
+
+function openWhoPicker() {
+  document.getElementById('who-overlay').classList.add('open');
+}
+
+function selectWho(id) {
+  currentUser = id;
+  const t = TRAVELERS.find(t => t.id === id);
+  document.getElementById('who-dot').style.background = t.color;
+  document.getElementById('who-label').textContent = t.name;
+  document.getElementById('who-overlay').classList.remove('open');
+  localStorage.setItem('rt-who', id);
+  renderAll();
+}
+
+function buildWhoPicker() {
+  const grid = document.getElementById('who-grid');
+  grid.innerHTML = TRAVELERS.map(t => `
+    <div class="who-card ${currentUser === t.id ? 'selected' : ''}"
+      style="${currentUser === t.id ? `border-color:${t.color};background:${t.light}` : ''}"
+      onclick="selectWho('${t.id}')">
+      <div class="animal-svg">${drawAnimal(t.id, 0)}</div>
+      <div class="who-name" style="color:${t.color}">${t.name}</div>
+      <div class="who-animal">${t.animal}</div>
+    </div>`).join('');
+}
+
+function getTravelerTotals() {
+  const totals = {};
+  TRAVELERS.forEach(t => totals[t.id] = 0);
+  state.expenses.forEach(e => {
+    const split = e.amount / 4;
+    TRAVELERS.forEach(t => {
+      if (t.id === e.paidBy) {
+        totals[t.id] += 0;
+      } else {
+        totals[t.id] += split;
+      }
+    });
+  });
+  state.adjustments.forEach(a => {
+    totals[a.travelerId] += a.amount;
+  });
+  return totals;
+}
+
+function getTravelerSpent() {
+  const spent = {};
+  TRAVELERS.forEach(t => spent[t.id] = 0);
+  state.expenses.forEach(e => spent[e.paidBy] = (spent[e.paidBy] || 0) + e.amount);
+  return spent;
+}
+
+function renderHome() {
+  const totals = getTravelerTotals();
+  const spent = getTravelerSpent();
+  const maxSpent = Math.max(...Object.values(spent), 1);
+  const maxOwed = Math.max(...Object.values(totals).map(Math.abs), 1);
+  const totalTrip = state.expenses.reduce((s, e) => s + e.amount, 0);
+  const numExp = state.expenses.length;
+
+  const barRow = document.getElementById('bar-row');
+  barRow.innerHTML = TRAVELERS.map(t => {
+    const spentAmt = spent[t.id] || 0;
+    const pct = spentAmt / maxSpent;
+    const stress = pct;
+    const barH = Math.max(4, Math.round(pct * 100));
+    return `<div class="bar-col">
+      <div class="bar-animal">${drawAnimal(t.id, stress)}</div>
+      <div class="bar-amount" style="color:${t.color}">${fmt(spentAmt)}</div>
+      <div class="bar-fill-wrap"><div class="bar-fill" style="height:${barH}px;background:${t.color}"></div></div>
+      <div class="bar-name">${t.name}</div>
+    </div>`;
+  }).join('');
+
+  const legend = document.getElementById('cat-legend');
+  legend.innerHTML = CATEGORIES.map(c => `
+    <span style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--text2)">
+      <span style="width:8px;height:8px;border-radius:50%;background:${c.color};display:inline-block"></span>${c.label}
+    </span>`).join('');
+
+  const sg = document.getElementById('summary-grid');
+  sg.innerHTML = `
+    <div class="summary-card"><div class="s-label">Total spent</div><div class="s-val">${fmt(totalTrip)}</div></div>
+    <div class="summary-card"><div class="s-label">Expenses</div><div class="s-val">${numExp}</div></div>
+    <div class="summary-card"><div class="s-label">Per person</div><div class="s-val">${fmt(totalTrip/4)}</div></div>
+    <div class="summary-card"><div class="s-label">Travelers</div><div class="s-val">4</div></div>`;
+
+  const tc = document.getElementById('traveler-cards');
+  tc.innerHTML = TRAVELERS.map(t => {
+    const owed = totals[t.id];
+    return `<div class="traveler-row">
+      <div class="traveler-avatar">${drawAnimal(t.id, Math.abs(owed) / (maxOwed || 1))}</div>
+      <div class="traveler-info">
+        <div class="traveler-name">${t.name} <span style="font-size:12px;color:var(--text2);font-weight:600">(${t.animal})</span></div>
+        <div class="traveler-sub">Paid: ${fmt(spent[t.id] || 0)}</div>
+      </div>
+      <div class="traveler-amt" style="color:${owed > 0.01 ? '#D85A30' : owed < -0.01 ? '#1D9E75' : 'var(--text2)'}">
+        ${owed > 0.01 ? 'Owes ' + fmt(owed) : owed < -0.01 ? 'Gets ' + fmt(-owed) : 'Even'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderExpenses() {
+  const picker = document.getElementById('cat-picker');
+  picker.innerHTML = CATEGORIES.map(c => `
+    <button class="cat-pick-btn ${document.getElementById('exp-paidby') && currentCat === c.id ? 'active' : ''}"
+      data-cat="${c.id}" onclick="selectCat('${c.id}')">${c.icon} ${c.label}</button>`).join('');
+
+  const paidBy = document.getElementById('exp-paidby');
+  paidBy.innerHTML = TRAVELERS.map(t => `<option value="${t.id}" ${currentUser === t.id ? 'selected' : ''}>${t.name} (${t.animal})</option>`).join('');
+
+  const tabs = document.getElementById('cat-tabs');
+  tabs.innerHTML = `<button class="cat-tab ${filterCat==='all'?'active':''}" onclick="setFilter('all')">All</button>` +
+    CATEGORIES.map(c => `<button class="cat-tab ${filterCat===c.id?'active':''}" onclick="setFilter('${c.id}')">${c.icon} ${c.label}</button>`).join('');
+
+  const filtered = filterCat === 'all' ? state.expenses : state.expenses.filter(e => e.category === filterCat);
+  const list = document.getElementById('expense-list');
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="e-icon">🧾</div><p>No expenses yet${filterCat !== 'all' ? ' in this category' : ''} — add one above!</p></div>`;
+    return;
+  }
+  const cat = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+  const trav = Object.fromEntries(TRAVELERS.map(t => [t.id, t]));
+  list.innerHTML = [...filtered].reverse().map(e => `
+    <div class="expense-item">
+      <span class="expense-cat-dot" style="background:${cat[e.category]?.color || '#ccc'}"></span>
+      <div class="expense-info">
+        <div class="expense-desc">${e.desc || cat[e.category]?.label}</div>
+        <div class="expense-meta">${cat[e.category]?.label} · paid by ${trav[e.paidBy]?.name}</div>
+      </div>
+      <span class="expense-amt">${fmt(e.amount)}</span>
+      <button class="expense-del" onclick="deleteExpense('${e.id}')" aria-label="Delete">✕</button>
+    </div>`).join('');
+}
+
+let currentCat = 'travel';
+function selectCat(id) {
+  currentCat = id;
+  document.querySelectorAll('.cat-pick-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.cat === id);
+  });
+}
+
+function setFilter(id) {
+  filterCat = id;
+  renderExpenses();
+}
+
+async function submitExpense() {
+  const desc = document.getElementById('exp-desc').value.trim();
+  const amt = parseFloat(document.getElementById('exp-amt').value);
+  const paidBy = document.getElementById('exp-paidby').value;
+  if (!amt || amt <= 0) { toast('Enter a valid amount'); return; }
+  if (!currentCat) { toast('Pick a category'); return; }
+  const exp = { id: Date.now() + Math.random(), desc, amount: amt, category: currentCat, paidBy, ts: Date.now() };
+  state.expenses.push(exp);
+  await saveState();
+  document.getElementById('exp-desc').value = '';
+  document.getElementById('exp-amt').value = '';
+  toast(`Added ${fmt(amt)} to ${CATEGORIES.find(c=>c.id===currentCat).label}`);
+  renderAll();
+}
+
+async function deleteExpense(id) {
+  state.expenses = state.expenses.filter(e => String(e.id) !== String(id));
+  await saveState();
+  renderAll();
+  toast('Expense removed');
+}
+
+function renderAdjust() {
+  const section = document.getElementById('adjust-section');
+  section.innerHTML = TRAVELERS.map(t => {
+    const myAdj = state.adjustments.filter(a => a.travelerId === t.id);
+    const adjTotal = myAdj.reduce((s,a) => s + a.amount, 0);
+    const logs = myAdj.slice(-3).reverse().map(a =>
+      `<div class="adj-log-item"><span>${a.note || (a.amount > 0 ? 'Manual charge' : 'Manual credit')}</span>
+       <span style="color:${a.amount>0?'#D85A30':'#1D9E75'};font-family:'Nunito',sans-serif;font-weight:800">${a.amount>0?'+':'-'}${fmt(a.amount)}</span></div>`).join('');
+    return `<div class="adjust-card">
+      <div class="adjust-header">
+        <div class="adjust-avatar">${drawAnimal(t.id, 0)}</div>
+        <div>
+          <div class="adjust-name">${t.name}</div>
+          <div class="adjust-balance">Manual adj: <span style="color:${adjTotal>0?'#D85A30':adjTotal<0?'#1D9E75':'var(--text2)'}">
+            ${adjTotal>0?'+':adjTotal<0?'-':''}${fmt(Math.abs(adjTotal))}</span></div>
+        </div>
+      </div>
+      <div style="margin-bottom:8px"><input type="text" id="adj-note-${t.id}" placeholder="Note (optional)" style="width:100%;margin-bottom:6px;font-family:'Nunito Sans',sans-serif;font-size:14px;font-weight:600;border:1.5px solid var(--border);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--text);outline:none"/></div>
+      <div class="adjust-controls">
+        <input type="number" id="adj-amt-${t.id}" class="adj-input" placeholder="Amount" min="0" step="0.01" />
+        <button class="adj-btn adj-sub" onclick="applyAdj('${t.id}', -1)">− Subtract</button>
+        <button class="adj-btn adj-add" onclick="applyAdj('${t.id}', 1)">+ Add</button>
+      </div>
+      ${myAdj.length > 0 ? `<div class="adjust-log">${logs}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+async function applyAdj(travelerId, sign) {
+  const amt = parseFloat(document.getElementById('adj-amt-' + travelerId).value);
+  if (!amt || amt <= 0) { toast('Enter a valid amount'); return; }
+  const note = document.getElementById('adj-note-' + travelerId).value.trim();
+  state.adjustments.push({ id: Date.now(), travelerId, amount: sign * amt, note, ts: Date.now() });
+  await saveState();
+  renderAll();
+  toast(`${sign > 0 ? 'Added' : 'Subtracted'} ${fmt(amt)} for ${TRAVELERS.find(t=>t.id===travelerId).name}`);
+}
+
+function renderSettle() {
+  const totals = getTravelerTotals();
+
+  const sumEl = document.getElementById('settle-summary');
+  sumEl.innerHTML = TRAVELERS.map(t => {
+    const owed = totals[t.id];
+    const cls = owed > 0.01 ? 'owes' : owed < -0.01 ? 'owed' : 'even';
+    const label = owed > 0.01 ? `Owes ${fmt(owed)}` : owed < -0.01 ? `Is owed ${fmt(-owed)}` : 'All settled';
+    return `<div class="settle-row">
+      <div class="settle-avatar-sm">${drawAnimal(t.id, 0)}</div>
+      <div class="settle-text">${t.name}</div>
+      <div class="settle-amt ${cls}">${label}</div>
+    </div>`;
+  }).join('');
+
+  const receipts = document.getElementById('receipts-list');
+  receipts.innerHTML = TRAVELERS.map(t => buildReceipt(t, totals)).join('');
+}
+
+function buildReceipt(t, totals) {
+  const trav = Object.fromEntries(TRAVELERS.map(x => [x.id, x]));
+  const cat = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+  const paidItems = state.expenses.filter(e => e.paidBy === t.id);
+  const sharedItems = state.expenses.filter(e => e.paidBy !== t.id);
+  const myAdj = state.adjustments.filter(a => a.travelerId === t.id);
+
+  let owesTo = {};
+  TRAVELERS.forEach(x => { if (x.id !== t.id) owesTo[x.id] = 0; });
+  sharedItems.forEach(e => { owesTo[e.paidBy] = (owesTo[e.paidBy] || 0) + e.amount / 4; });
+
+  let owedFrom = {};
+  TRAVELERS.forEach(x => { if (x.id !== t.id) owedFrom[x.id] = 0; });
+  paidItems.forEach(e => { TRAVELERS.forEach(x => { if (x.id !== t.id) owedFrom[x.id] = (owedFrom[x.id] || 0) + e.amount / 4; }); });
+
+  const netMap = {};
+  TRAVELERS.forEach(x => { if (x.id !== t.id) netMap[x.id] = (owedFrom[x.id] || 0) - (owesTo[x.id] || 0); });
+
+  const adjTotal = myAdj.reduce((s, a) => s + a.amount, 0);
+  const grandTotal = totals[t.id];
+
+  const owesToRows = TRAVELERS.filter(x => x.id !== t.id && owesTo[x.id] > 0.005).map(x =>
+    `<div class="settle-owe-row"><span class="so-name">→ ${x.name}</span><span class="so-amt">${fmt(owesTo[x.id])}</span></div>`).join('');
+  const owedFromRows = TRAVELERS.filter(x => x.id !== t.id && owedFrom[x.id] > 0.005).map(x =>
+    `<div class="settle-owed-row"><span class="so-name">← ${x.name}</span><span class="so-amt">+${fmt(owedFrom[x.id])}</span></div>`).join('');
+
+  const paidSection = paidItems.length > 0 ? `
+    <div class="receipt-section">
+      <div class="receipt-section-title">Expenses ${t.name} paid for</div>
+      ${paidItems.map(e => `<div class="receipt-line">
+        <span class="r-desc">${e.desc || cat[e.category]?.label}</span>
+        <span class="r-from">${cat[e.category]?.label}</span>
+        <span class="r-amt pos">+${fmt(e.amount)}</span>
+      </div>`).join('')}
+    </div>` : '';
+
+  const sharedSection = sharedItems.filter(e => owesTo[e.paidBy] > 0).length > 0 ? `
+    <div class="receipt-section">
+      <div class="receipt-section-title">${t.name}'s share of others' expenses</div>
+      ${sharedItems.map(e => `<div class="receipt-line">
+        <span class="r-desc">${e.desc || cat[e.category]?.label}</span>
+        <span class="r-from">via ${trav[e.paidBy]?.name}</span>
+        <span class="r-amt neg">-${fmt(e.amount/4)}</span>
+      </div>`).join('')}
+    </div>` : '';
+
+  const adjSection = myAdj.length > 0 ? `
+    <div class="receipt-section">
+      <div class="receipt-section-title">Manual adjustments</div>
+      ${myAdj.map(a => `<div class="receipt-line">
+        <span class="r-desc">${a.note || 'Adjustment'}</span>
+        <span class="r-amt ${a.amount > 0 ? 'neg' : 'pos'}">${a.amount > 0 ? '-' : '+'}${fmt(Math.abs(a.amount))}</span>
+      </div>`).join('')}
+    </div>` : '';
+
+  const netSection = `
+    <div class="receipt-section">
+      <div class="receipt-section-title">Net with each person</div>
+      ${TRAVELERS.filter(x => x.id !== t.id).map(x => {
+        const net = netMap[x.id];
+        return `<div class="receipt-line">
+          <span class="r-desc">${x.name}</span>
+          <span class="r-amt ${net > 0.005 ? 'pos' : net < -0.005 ? 'neg' : ''}">${net > 0.005 ? '+' + fmt(net) : net < -0.005 ? '-' + fmt(-net) : 'Even'}</span>
+        </div>`;
+      }).join('')}
+    </div>`;
+
+  const oweBlock = owesToRows ? `<div class="settle-owe-section"><div class="so-title">Owes</div>${owesToRows}</div>` : '';
+  const owedBlock = owedFromRows ? `<div class="settle-owed-section"><div class="so-title">Is owed</div>${owedFromRows}</div>` : '';
+
+  const netCls = grandTotal > 0.01 ? 'owes' : grandTotal < -0.01 ? 'owed' : '';
+  const netLabel = grandTotal > 0.01 ? `Owes ${fmt(grandTotal)}` : grandTotal < -0.01 ? `Is owed ${fmt(-grandTotal)}` : 'All settled';
+
+  return `<div class="receipt-card">
+    <div class="receipt-header" onclick="toggleReceipt(this)">
+      <div class="r-avatar">${drawAnimal(t.id, 0)}</div>
+      <div class="r-name">${t.name}</div>
+      <div class="r-total" style="color:${grandTotal > 0.01 ? '#D85A30' : grandTotal < -0.01 ? '#1D9E75' : 'var(--text2)'}">${netLabel}</div>
+      <div class="r-chevron">⌄</div>
+    </div>
+    <div class="receipt-body">
+      ${paidSection}${sharedSection}${adjSection}${netSection}
+      ${oweBlock}${owedBlock}
+      <div class="receipt-total">
+        <div class="rt-label">Bottom line</div>
+        <div class="rt-val ${netCls}">${netLabel}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleReceipt(header) {
+  header.classList.toggle('open');
+  header.nextElementSibling.classList.toggle('open');
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+document.getElementById('who-overlay').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('open');
+});
+
+const saved = localStorage.getItem('rt-who');
+if (saved && TRAVELERS.find(t => t.id === saved)) selectWho(saved);
+
+buildWhoPicker();
+document.querySelectorAll('.cat-pick-btn').forEach(b => b.classList.remove('active'));
+selectCat('travel');
+
+loadState();
+startSync();
+</script>
+</body>
+</html>
